@@ -57,6 +57,38 @@ describe('checkRunner', () => {
     });
   });
 
+  it('should use a busy primary runner when primaries-required is omitted', async () => {
+    mockGetJson.mockResolvedValue({
+      statusCode: 200,
+      result: {
+        runners: [
+          {
+            status: 'online',
+            busy: true,
+            labels: [
+              { name: 'self-hosted' },
+              { name: 'linux' },
+            ],
+          },
+        ],
+      },
+    });
+
+    const result = await checkRunner({
+      token: 'fake-token',
+      apiPath: 'repos/fake-owner/fake-repo/actions/runners',
+      primaryRunnerLabels: ['self-hosted', 'linux'],
+      fallbackRunner: 'ubuntu-latest',
+      primariesRequired: '',
+    });
+
+    expect(result).toEqual({
+      useRunner: '["self-hosted","linux"]',
+      primaryIsOnline: true,
+      sufficientPrimaries: true,
+    });
+  });
+
   it('should use the fallback runner if primaries are online but busy', async () => {
     mockGetJson.mockResolvedValue({
       statusCode: 200,

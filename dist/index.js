@@ -43,7 +43,7 @@ async function checkRunner({
         primaryIsOnline = true;
 
         // Is the number of primaries important? If so, keep track of them
-        if (primariesRequired !== undefined) {
+        if (primariesRequired !== undefined && primariesRequired !== '') {
           // if we need more primaries and this one is busy, keep looking
           if (runner.busy === true) {
            continue;
